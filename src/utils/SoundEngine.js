@@ -15,6 +15,7 @@ class SoundEngine {
 
     this.activeSounds = {};
     this.isMuted = false;
+    this.masterVolume = 1.0;
   }
 
   getAudioData() {
@@ -32,9 +33,16 @@ class SoundEngine {
 
   toggleMute() {
     this.isMuted = !this.isMuted;
-    const targetGain = this.isMuted ? 0 : 1;
+    const targetGain = this.isMuted ? 0 : this.masterVolume;
     this.masterGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.1);
     return this.isMuted;
+  }
+
+  setMasterVolume(value) {
+    this.masterVolume = value;
+    if (!this.isMuted) {
+      this.masterGain.gain.setTargetAtTime(value, this.ctx.currentTime, 0.1);
+    }
   }
 
   // White Noise Generator
@@ -114,12 +122,42 @@ class SoundEngine {
     osc.stop(this.ctx.currentTime + 0.5);
   }
 
+  // Binaural Beat Generator
+  createBinauralBeat(baseFreq, beatFreq) {
+    const leftOsc = this.ctx.createOscillator();
+    const rightOsc = this.ctx.createOscillator();
+    const leftPan = this.ctx.createStereoPanner();
+    const rightPan = this.ctx.createStereoPanner();
+    const merger = this.ctx.createChannelMerger(2);
+
+    leftOsc.type = 'sine';
+    rightOsc.type = 'sine';
+
+    leftOsc.frequency.value = baseFreq;
+    rightOsc.frequency.value = baseFreq + beatFreq;
+
+    leftPan.pan.value = -1; // Left ear
+    rightPan.pan.value = 1; // Right ear
+
+    leftOsc.connect(leftPan);
+    rightOsc.connect(rightPan);
+
+    leftPan.connect(merger, 0, 0);
+    rightPan.connect(merger, 0, 1);
+
+    leftOsc.start();
+    rightOsc.start();
+
+    return { source: merger, oscillators: [leftOsc, rightOsc] };
+  }
+
   playSound(type, id) {
     this.resume();
     if (this.activeSounds[id]) return; // Already playing
 
     let sourceNode;
     let outputNode;
+    let oscillators = [];
     const gainNode = this.ctx.createGain();
     
     switch (type) {
@@ -143,6 +181,24 @@ class SoundEngine {
         sourceNode = this.createBrownNoise();
         outputNode = sourceNode;
         break;
+      case 'binaural_focus': // Beta (14-30Hz) - 400Hz base
+        const focusBeat = this.createBinauralBeat(400, 15);
+        sourceNode = focusBeat.source;
+        outputNode = sourceNode;
+        oscillators = focusBeat.oscillators;
+        break;
+      case 'binaural_relax': // Alpha (8-14Hz) - 200Hz base
+        const relaxBeat = this.createBinauralBeat(200, 10);
+        sourceNode = relaxBeat.source;
+        outputNode = sourceNode;
+        oscillators = relaxBeat.oscillators;
+        break;
+      case 'binaural_sleep': // Theta (4-8Hz) - 150Hz base
+        const sleepBeat = this.createBinauralBeat(150, 5);
+        sourceNode = sleepBeat.source;
+        outputNode = sourceNode;
+        oscillators = sleepBeat.oscillators;
+        break;
       default:
         console.warn('Unknown sound type:', type);
         return;
@@ -155,10 +211,11 @@ class SoundEngine {
     gainNode.gain.setValueAtTime(0, this.ctx.currentTime);
     gainNode.gain.linearRampToValueAtTime(0.5, this.ctx.currentTime + 2);
     
-    sourceNode.start();
+    if (sourceNode.start) sourceNode.start(); // For noise buffers
 
     this.activeSounds[id] = {
       source: sourceNode,
+      oscillators, // Store oscillators to stop them later
       gainNode,
       volume: 0.5 // Default volume
     };
@@ -177,8 +234,13 @@ class SoundEngine {
 
       // Stop and disconnect after fade
       setTimeout(() => {
-        source.stop();
-        source.disconnect();
+        if (source.stop) source.stop();
+        if (this.activeSounds[id] && this.activeSounds[id].oscillators) {
+          this.activeSounds[id].oscillators.forEach(osc => {
+             try { osc.stop(); osc.disconnect(); } catch(e) {}
+          });
+        }
+        try { source.disconnect(); } catch(e) {}
         gainNode.disconnect();
       }, 2000);
 

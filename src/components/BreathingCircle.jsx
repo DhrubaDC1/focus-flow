@@ -68,7 +68,7 @@ const BreathingCircle = () => {
                         // Hold Full - keep scale/color
                     } else if (i === 2) {
                         setScale('scale-50');
-                        setColor('border-indigo-400 bg-indigo-500/20 shadow-none');
+                        setColor('border-primary-400 bg-primary-500/20 shadow-none');
                     } else if (i === 3) {
                         // Hold Empty - keep scale/color
                     }

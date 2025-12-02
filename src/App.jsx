@@ -1,5 +1,6 @@
+
 import React, { useState, useEffect } from 'react';
-import { CloudRain, Wind, Waves, Zap, Sun, Moon, Volume2, VolumeX, Maximize, Minimize, Share2, HelpCircle, X, Keyboard } from 'lucide-react';
+import { CloudRain, Wind, Waves, Zap, Sun, Moon, Volume2, VolumeX, Maximize, Minimize, Share2, HelpCircle, X, Keyboard, Eye, EyeOff } from 'lucide-react';
 import SoundCard from './components/SoundCard';
 import Timer from './components/Timer';
 import BreathingCircle from './components/BreathingCircle';
@@ -7,6 +8,12 @@ import QuoteWidget from './components/QuoteWidget';
 import PresetSelector from './components/PresetSelector';
 import Visualizer from './components/Visualizer';
 import WelcomeModal from './components/WelcomeModal';
+import StatsWidget from './components/StatsWidget';
+import DistractionLog from './components/DistractionLog';
+import SleepTimer from './components/SleepTimer';
+import ThemeSelector from './components/ThemeSelector';
+import SessionTasks from './components/SessionTasks';
+import DataManagement from './components/DataManagement';
 import { soundEngine } from './utils/SoundEngine';
 
 function App() {
@@ -14,9 +21,38 @@ function App() {
     const saved = localStorage.getItem('focusFlowDarkMode');
     return saved !== null ? JSON.parse(saved) : true;
   });
+  
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('focusFlowTheme') || 'default';
+  });
+
   const [isGlobalMuted, setIsGlobalMuted] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
+  const [isZenMode, setIsZenMode] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState(null);
+
+  useEffect(() => {
+    const handleBeforeInstallPrompt = (e) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
+    };
+  }, []);
+
+  const handleInstallClick = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') {
+      setDeferredPrompt(null);
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem('focusFlowDarkMode', JSON.stringify(isDark));
@@ -26,6 +62,15 @@ function App() {
       document.documentElement.classList.remove('dark');
     }
   }, [isDark]);
+
+  useEffect(() => {
+    localStorage.setItem('focusFlowTheme', theme);
+    // Remove all theme classes first
+    document.body.classList.remove('theme-forest', 'theme-ocean', 'theme-sunset', 'theme-lavender');
+    if (theme !== 'default') {
+      document.body.classList.add(`theme-${theme}`);
+    }
+  }, [theme]);
 
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -62,9 +107,17 @@ function App() {
     };
   }, [isHelpOpen]);
 
+  const [masterVolume, setMasterVolume] = useState(1.0);
+
   const toggleMute = () => {
     const muted = soundEngine.toggleMute();
     setIsGlobalMuted(muted);
+  };
+
+  const handleMasterVolumeChange = (e) => {
+    const vol = parseFloat(e.target.value);
+    setMasterVolume(vol);
+    soundEngine.setMasterVolume(vol);
   };
 
   const toggleFullscreen = () => {
@@ -85,6 +138,9 @@ function App() {
     { id: 'river', name: 'Deep River', type: 'river', icon: Waves },
     { id: 'white', name: 'White Noise', type: 'white_noise', icon: Zap },
     { id: 'wind', name: 'Windy', type: 'rain', icon: Wind },
+    { id: 'binaural_focus', name: 'Focus (Beta)', type: 'binaural_focus', icon: Zap },
+    { id: 'binaural_relax', name: 'Relax (Alpha)', type: 'binaural_relax', icon: Waves },
+    { id: 'binaural_sleep', name: 'Sleep (Theta)', type: 'binaural_sleep', icon: Moon },
   ];
 
   const PRESETS = [
@@ -258,6 +314,14 @@ function App() {
       <div className="container mx-auto px-4 py-12 max-w-6xl">
         <header className="mb-12 text-center relative">
           <div className="absolute right-0 top-0 flex gap-2">
+            {deferredPrompt && (
+              <button 
+                onClick={handleInstallClick}
+                className="px-3 py-2 rounded-full bg-primary-500 text-white hover:bg-primary-600 transition-colors text-sm font-medium animate-pulse"
+              >
+                Install App
+              </button>
+            )}
             <button 
               onClick={() => setIsHelpOpen(true)}
               className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
@@ -280,21 +344,43 @@ function App() {
               {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
             </button>
             <button 
-              onClick={toggleMute}
-              className={`p-2 rounded-full transition-colors ${isGlobalMuted ? 'bg-red-500/20 text-red-500' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700'}`}
-              title="Toggle Mute (Space)"
+              onClick={() => setIsZenMode(!isZenMode)}
+              className={`p-2 rounded-full transition-colors ${isZenMode ? 'bg-primary-500 text-white' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700'}`}
+              title="Toggle Zen Mode"
             >
-              {isGlobalMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+              {isZenMode ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>
+            <div className="flex items-center gap-2 bg-gray-200 dark:bg-gray-800 rounded-full px-3 py-1.5 group transition-all hover:pr-4">
+              <button 
+                onClick={toggleMute}
+                className={`p-1 rounded-full transition-colors ${isGlobalMuted ? 'text-red-500' : 'text-gray-600 dark:text-gray-400'}`}
+                title="Toggle Mute (Space)"
+              >
+                {isGlobalMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+              </button>
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.01"
+                value={masterVolume}
+                onChange={handleMasterVolumeChange}
+                className="w-0 group-hover:w-24 transition-all duration-300 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-primary-500"
+                title="Master Volume"
+              />
+            </div>
             <button 
               onClick={() => setIsDark(!isDark)}
               className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
+              title="Toggle Dark Mode"
             >
               {isDark ? <Sun size={20} /> : <Moon size={20} />}
             </button>
+            <ThemeSelector currentTheme={theme} onThemeChange={setTheme} />
+            <SleepTimer onTimerEnd={handleStopAll} />
           </div>
 
-          <h1 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-indigo-500 to-cyan-500 dark:from-indigo-400 dark:to-cyan-400 mb-4">
+          <h1 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-cyan-500 dark:from-primary-400 dark:to-cyan-400 mb-4 transition-all duration-300">
             Focus Flow
           </h1>
           <p className="text-gray-600 dark:text-gray-400 text-lg mb-6">
@@ -306,49 +392,66 @@ function App() {
           </div>
         </header>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          <div className="lg:col-span-2 space-y-8 order-last lg:order-first">
-            <div className="flex justify-between items-start">
-              <PresetSelector 
-                presets={PRESETS} 
-                customPresets={customPresets}
-                onSelect={loadPreset} 
-                onSave={handleSavePreset}
-                onDelete={handleDeletePreset}
-              />
-              <button
-                onClick={handleStopAll}
-                className="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors"
-              >
-                Stop All
-              </button>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {SOUND_DEFINITIONS.map((sound) => (
-                <SoundCard 
-                  key={sound.id} 
-                  {...sound} 
-                  isPlaying={soundState[sound.id].isPlaying}
-                  volume={soundState[sound.id].volume}
-                  onToggle={handleToggleSound}
-                  onVolumeChange={handleVolumeChange}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="lg:col-span-1 space-y-6 order-first lg:order-last">
-            <div className="lg:sticky lg:top-8 space-y-6">
+        {isZenMode ? (
+          <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in duration-700">
+            <div className="scale-125 transform transition-transform duration-500">
               <Timer />
-              <BreathingCircle />
-              <QuoteWidget />
+            </div>
+            <p className="mt-12 text-gray-400 dark:text-gray-500 text-sm italic animate-pulse">
+              Zen Mode Active
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="lg:col-span-2 space-y-8 order-last lg:order-first">
+              <div className="flex justify-between items-start">
+                <PresetSelector 
+                  presets={PRESETS} 
+                  customPresets={customPresets}
+                  onSelect={loadPreset} 
+                  onSave={handleSavePreset}
+                  onDelete={handleDeletePreset}
+                />
+                <button
+                  onClick={handleStopAll}
+                  className="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors"
+                >
+                  Stop All
+                </button>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {SOUND_DEFINITIONS.map((sound) => (
+                  <SoundCard 
+                    key={sound.id} 
+                    {...sound} 
+                    isPlaying={soundState[sound.id].isPlaying}
+                    volume={soundState[sound.id].volume}
+                    onToggle={handleToggleSound}
+                    onVolumeChange={handleVolumeChange}
+                  />
+                ))}
+              </div>
+            </div>
+
+
+
+            <div className="lg:col-span-1 space-y-6 order-first lg:order-last">
+              <div className="lg:sticky lg:top-8 space-y-6">
+                <Timer />
+                <StatsWidget />
+                <SessionTasks />
+                <DistractionLog />
+                <BreathingCircle />
+                <QuoteWidget />
+              </div>
             </div>
           </div>
-        </div>
+        )}
 
         <footer className="mt-16 text-center text-gray-500 dark:text-gray-600 text-sm">
           <p>© 2024 Focus Flow. Built with React & Web Audio API.</p>
+          <DataManagement />
         </footer>
       </div>
 

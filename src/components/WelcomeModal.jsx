@@ -29,7 +29,7 @@ const WelcomeModal = () => {
         </button>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 mb-4">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-primary-100 dark:bg-primary-900/50 text-primary-600 dark:text-primary-400 mb-4">
             <Sparkles size={32} />
           </div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">Welcome to Focus Flow</h2>
@@ -50,7 +50,7 @@ const WelcomeModal = () => {
           </div>
           
           <div className="flex items-start gap-4">
-            <div className="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 shrink-0">
+            <div className="p-2 rounded-lg bg-primary-100 dark:bg-primary-900/30 text-primary-600 dark:text-primary-400 shrink-0">
               <Clock size={20} />
             </div>
             <div>
@@ -72,7 +72,7 @@ const WelcomeModal = () => {
 
         <button 
           onClick={handleClose}
-          className="w-full py-3 px-4 bg-gradient-to-r from-indigo-500 to-cyan-500 hover:from-indigo-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg shadow-indigo-500/20 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
+          className="w-full py-3 px-4 bg-gradient-to-r from-primary-500 to-cyan-500 hover:from-primary-600 hover:to-cyan-600 text-white font-medium rounded-xl shadow-lg shadow-primary-500/20 transition-all transform hover:scale-[1.02] active:scale-[0.98]"
         >
           Get Started
         </button>

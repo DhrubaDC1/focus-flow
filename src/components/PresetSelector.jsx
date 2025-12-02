@@ -11,7 +11,7 @@ const PresetSelector = ({ presets, customPresets, onSelect, onSave, onDelete }) 
         </div>
         <button
           onClick={onSave}
-          className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300 rounded-full hover:bg-indigo-200 dark:hover:bg-indigo-500/30 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 text-xs font-medium bg-primary-100 text-primary-700 dark:bg-primary-500/20 dark:text-primary-300 rounded-full hover:bg-primary-200 dark:hover:bg-primary-500/30 transition-colors"
         >
           <Save size={14} />
           Save Mix
@@ -33,7 +33,7 @@ const PresetSelector = ({ presets, customPresets, onSelect, onSave, onDelete }) 
           <div key={preset.name} className="group relative">
             <button
               onClick={() => onSelect(preset)}
-              className="px-4 py-2 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-800 dark:hover:text-indigo-200 rounded-full transition-all border border-indigo-100 dark:border-indigo-900/50 hover:border-indigo-200 dark:hover:border-indigo-800 shadow-sm dark:shadow-none pr-8"
+              className="px-4 py-2 bg-white dark:bg-gray-800 hover:bg-gray-100 dark:hover:bg-gray-700 text-sm text-primary-600 dark:text-primary-400 hover:text-primary-800 dark:hover:text-primary-200 rounded-full transition-all border border-primary-100 dark:border-primary-900/50 hover:border-primary-200 dark:hover:border-primary-800 shadow-sm dark:shadow-none pr-8"
             >
               {preset.name}
             </button>

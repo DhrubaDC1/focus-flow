@@ -30,12 +30,49 @@ const Timer = () => {
     if (isActive && timeLeft > 0) {
       timerRef.current = setInterval(() => {
         setTimeLeft((prev) => prev - 1);
+        
+        // Update Focus Time Stats (only in work mode)
+        if (mode === 'work') {
+          const today = new Date().toLocaleDateString();
+          const statsKey = `focusFlowStats_${today}`;
+          const currentStats = JSON.parse(localStorage.getItem(statsKey) || '{"focusTime": 0, "pomodoros": 0}');
+          
+          // We increment by 1 second, but store in minutes. 
+          // To avoid frequent writes, maybe we should store seconds or write less often?
+          // For simplicity, let's just update a "seconds" counter in a separate key or just update every minute?
+          // Let's stick to the plan: "When timer ticks (work mode), increment daily focus time."
+          // Actually, writing to localStorage every second is bad for performance.
+          // Let's update stats every minute (when timeLeft % 60 === 0)
+          
+          if (timeLeft % 60 === 0 && timeLeft !== workDuration * 60) {
+             currentStats.focusTime += 1;
+             localStorage.setItem(statsKey, JSON.stringify(currentStats));
+             window.dispatchEvent(new Event('statsUpdated'));
+          }
+        }
       }, 1000);
     } else if (timeLeft === 0) {
       // Timer finished
       soundEngine.playBeep();
       setIsActive(false);
       clearInterval(timerRef.current);
+      
+      // Update Pomodoro Stats
+      if (mode === 'work') {
+        const today = new Date().toLocaleDateString();
+        const statsKey = `focusFlowStats_${today}`;
+        const currentStats = JSON.parse(localStorage.getItem(statsKey) || '{"focusTime": 0, "pomodoros": 0}');
+        currentStats.pomodoros += 1;
+        // Also add the last minute if it wasn't caught by the interval
+        // (e.g. if duration was 25:00, we added 24 mins, the last one finishes now)
+        // Actually, the interval check `timeLeft % 60 === 0` happens at 24:00, 23:00... 1:00. 
+        // At 0:00 it doesn't run because we are in the `else if (timeLeft === 0)` block.
+        // So we need to add the last minute here.
+        currentStats.focusTime += 1;
+        
+        localStorage.setItem(statsKey, JSON.stringify(currentStats));
+        window.dispatchEvent(new Event('statsUpdated'));
+      }
       
       // Switch mode
       if (mode === 'work') {
@@ -69,7 +106,7 @@ const Timer = () => {
   if (isSettingsOpen) {
     return (
       <div className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm dark:shadow-none transition-colors">
-        <div className="flex items-center justify-between mb-4 text-indigo-500 dark:text-indigo-400">
+        <div className="flex items-center justify-between mb-4 text-primary-500 dark:text-primary-400">
           <div className="flex items-center gap-2">
             <Settings size={20} />
             <h2 className="font-medium uppercase tracking-wider text-sm">Timer Settings</h2>
@@ -88,7 +125,7 @@ const Timer = () => {
               max="60"
               value={workDuration}
               onChange={(e) => setWorkDuration(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
             />
           </div>
           <div>
@@ -99,12 +136,12 @@ const Timer = () => {
               max="30"
               value={breakDuration}
               onChange={(e) => setBreakDuration(Math.max(1, parseInt(e.target.value) || 1))}
-              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none"
+              className="w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 outline-none"
             />
           </div>
           <button 
             onClick={() => { setIsSettingsOpen(false); resetTimer(); }}
-            className="w-full py-2 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg flex items-center justify-center gap-2 transition-colors"
+            className="w-full py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg flex items-center justify-center gap-2 transition-colors"
           >
             <Check size={16} /> Save & Reset
           </button>
@@ -117,7 +154,7 @@ const Timer = () => {
     <div className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm dark:shadow-none transition-colors group relative">
       <button 
         onClick={() => setIsSettingsOpen(true)}
-        className="absolute top-4 right-4 text-gray-400 hover:text-indigo-500 dark:hover:text-indigo-400 opacity-0 group-hover:opacity-100 transition-opacity"
+        className="absolute top-4 right-4 text-gray-400 hover:text-primary-500 dark:hover:text-primary-400 opacity-0 group-hover:opacity-100 transition-opacity"
         title="Timer Settings"
       >
         <Settings size={16} />
