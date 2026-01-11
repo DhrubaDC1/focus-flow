@@ -1,51 +1,79 @@
-import React, { useState, useEffect } from 'react';
-import { Volume2, VolumeX, Play, Pause } from 'lucide-react';
-import { soundEngine } from '../utils/SoundEngine';
+
+import React from 'react';
+import { Volume2, Power } from 'lucide-react';
 
 const SoundCard = ({ id, name, type, icon: Icon, isPlaying, volume, onToggle, onVolumeChange }) => {
   return (
-    <div className={`p-6 rounded-2xl transition-all duration-300 ${
-      isPlaying 
-        ? 'bg-white shadow-lg border-primary-200 dark:bg-white/10 dark:border-white/20 border' 
-        : 'bg-white/50 border-gray-200 dark:bg-white/5 dark:border-transparent hover:bg-white/80 dark:hover:bg-white/10 border'
-    }`}>
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-3">
-          <div className={`p-3 rounded-full ${
-            isPlaying 
-              ? 'bg-primary-500 text-white' 
-              : 'bg-gray-200 text-gray-500 dark:bg-gray-700 dark:text-gray-400'
-          }`}>
-            <Icon size={24} />
-          </div>
-          <h3 className="font-medium text-lg text-gray-900 dark:text-white">{name}</h3>
-        </div>
-        <button 
-          onClick={() => onToggle(id, type)}
-          className={`p-2 rounded-full transition-colors ${
-            isPlaying 
-              ? 'text-primary-500 dark:text-primary-400 hover:text-primary-600 dark:hover:text-primary-300' 
-              : 'text-gray-400 hover:text-gray-600 dark:hover:text-white'
-          }`}
-        >
-          {isPlaying ? <Pause size={24} /> : <Play size={24} />}
-        </button>
-      </div>
+    <div 
+      className={`
+        relative p-1 transition-all duration-300 group
+        ${isPlaying 
+          ? 'border-2 border-green-500 bg-green-900/10' 
+          : 'border border-gray-800 bg-black hover:border-green-500/50'
+        }
+      `}
+      style={{ clipPath: 'polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%)' }}
+    >
+      {/* Corner Accents */}
+      <div className={`absolute top-0 left-0 w-2 h-2 ${isPlaying ? 'bg-green-500' : 'bg-gray-800 group-hover:bg-green-500/50'}`}></div>
+      <div className={`absolute bottom-0 right-0 w-2 h-2 ${isPlaying ? 'bg-green-500' : 'bg-gray-800'}`}></div>
 
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-xs text-gray-400">
-          <VolumeX size={14} />
-          <Volume2 size={14} />
+      <div className="flex flex-col h-full bg-black/40 p-3 relative">
+        <div className="flex items-center justify-between mb-3">
+            <h3 className={`font-mono text-xs font-bold uppercase tracking-wider truncate max-w-[70%] ${isPlaying ? 'text-green-500 glitch-text' : 'text-gray-500 group-hover:text-green-400'}`}>
+              {name}
+            </h3>
+            <div className={`w-2 h-2 rounded-full ${isPlaying ? 'bg-green-500 animate-ping' : 'bg-red-900'}`}></div>
         </div>
-        <input
-          type="range"
-          min="0"
-          max="1"
-          step="0.01"
-          value={volume}
-          onChange={(e) => onVolumeChange(id, parseFloat(e.target.value))}
-          className="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer accent-primary-500 hover:accent-primary-400"
-        />
+
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => onToggle(id, type)}
+            className={`
+              p-3 transition-all duration-100 flex-shrink-0 border
+              ${isPlaying 
+                ? 'bg-green-500 text-black border-green-500 shadow-[0_0_10px_rgba(57,255,20,0.6)]' 
+                : 'bg-black text-gray-600 border-gray-800 group-hover:border-green-500 group-hover:text-green-500'
+              }
+            `}
+            aria-label={isPlaying ? `Deactivate ${name}` : `Activate ${name}`}
+          >
+            <Icon size={20} strokeWidth={1.5} />
+          </button>
+          
+          <div className="flex-grow flex flex-col justify-end h-full gap-1">
+             <div className="flex justify-between items-end text-[10px] uppercase font-mono text-gray-600">
+               <span>Pwr.Lvl</span>
+               <span className={isPlaying ? 'text-green-500' : ''}>{isPlaying ? Math.round(volume * 100) + '%' : 'OFFLINE'}</span>
+             </div>
+             
+             {/* Custom Segmented Power Bar */}
+             <div className="relative h-2 bg-gray-900 w-full flex gap-0.5">
+               {[...Array(10)].map((_, i) => (
+                 <div 
+                    key={i} 
+                    className={`flex-1 transition-all duration-300 ${
+                        isPlaying && i < volume * 10 
+                        ? 'bg-green-500 shadow-[0_0_5px_rgba(57,255,20,0.8)]' 
+                        : 'bg-gray-800'
+                    }`}
+                 ></div>
+               ))}
+               
+               {/* Invisible range input overlaid for interaction */}
+               <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.1"
+                  value={volume}
+                  onChange={(e) => onVolumeChange(id, parseFloat(e.target.value))}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
+                  disabled={!isPlaying}
+               />
+             </div>
+          </div>
+        </div>
       </div>
     </div>
   );

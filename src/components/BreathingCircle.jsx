@@ -1,31 +1,35 @@
+
 import React, { useState, useEffect } from 'react';
-import { Wind, ChevronDown } from 'lucide-react';
+import { Wind, ChevronDown, Activity, Cpu } from 'lucide-react';
 
 const PATTERNS = {
   box: { 
-    name: 'Box (4-4-4-4)', 
+    name: 'SYS.BOX', 
+    desc: '4-4-4-4',
     phases: [4000, 4000, 4000, 4000], 
-    texts: ['INHALE', 'HOLD', 'EXHALE', 'HOLD'] 
+    texts: ['INPUT', 'PROC', 'OUTPUT', 'WAIT'] 
   },
   relax: { 
-    name: 'Relax (4-7-8)', 
+    name: 'DEEP_SLEEP', 
+    desc: '4-7-8',
     phases: [4000, 7000, 8000, 0], 
-    texts: ['INHALE', 'HOLD', 'EXHALE', ''] 
+    texts: ['CHARGE', 'HOLD', 'DISCHARGE', ''] 
   },
   balance: { 
-    name: 'Balance (4-4)', 
+    name: 'CORE_SYNC', 
+    desc: '4-4', 
     phases: [4000, 0, 4000, 0], 
-    texts: ['INHALE', '', 'EXHALE', ''] 
+    texts: ['SYNC_IN', '', 'SYNC_OUT', ''] 
   }
 };
 
 const BreathingCircle = () => {
     const [isActive, setIsActive] = useState(false);
     const [patternKey, setPatternKey] = useState(() => localStorage.getItem('focusFlowBreathingPattern') || 'box');
-    const [text, setText] = useState('START');
-    const [scale, setScale] = useState('scale-75');
-    const [color, setColor] = useState('border-gray-200 dark:border-gray-600 bg-gray-100 dark:bg-gray-700/30');
-    const [duration, setDuration] = useState(1000); // Dynamic duration
+    const [text, setText] = useState('INIT');
+    const [scale, setScale] = useState('scale-100');
+    const [visualState, setVisualState] = useState('idle'); 
+    const [duration, setDuration] = useState(1000); 
     const [showMenu, setShowMenu] = useState(false);
 
     useEffect(() => {
@@ -34,9 +38,9 @@ const BreathingCircle = () => {
 
     useEffect(() => {
         if (!isActive) {
-            setText('START');
-            setScale('scale-75');
-            setColor('border-gray-200 dark:border-gray-600 bg-gray-100 dark:bg-gray-700/30');
+            setText('INIT');
+            setScale('scale-100');
+            setVisualState('idle');
             setDuration(1000);
             return;
         }
@@ -55,22 +59,16 @@ const BreathingCircle = () => {
                     setDuration(phaseDuration);
                     setText(pattern.texts[i]);
 
-                    // Visual states based on phase index
-                    // 0: Inhale (Expand)
-                    // 1: Hold (Stay Expanded)
-                    // 2: Exhale (Contract)
-                    // 3: Hold (Stay Contracted)
-                    
                     if (i === 0) {
                         setScale('scale-125');
-                        setColor('border-cyan-400 bg-cyan-500/20 shadow-[0_0_30px_rgba(34,211,238,0.3)]');
+                        setVisualState('inhale');
                     } else if (i === 1) {
-                        // Hold Full - keep scale/color
+                        setVisualState('hold-full');
                     } else if (i === 2) {
-                        setScale('scale-50');
-                        setColor('border-primary-400 bg-primary-500/20 shadow-none');
+                        setScale('scale-75');
+                        setVisualState('exhale');
                     } else if (i === 3) {
-                        // Hold Empty - keep scale/color
+                        setVisualState('hold-empty');
                     }
 
                     await new Promise(r => setTimeout(r, phaseDuration));
@@ -83,30 +81,49 @@ const BreathingCircle = () => {
         return () => { mounted = false; };
     }, [isActive, patternKey]);
 
+    // Styles based on state
+    const getCircleStyles = () => {
+        if (!isActive) return 'border-gray-800 bg-gray-900/50 scale-100';
+        
+        switch (visualState) {
+            case 'inhale':
+                return 'border-cyan-500 bg-cyan-900/40 shadow-[0_0_30px_rgba(0,255,255,0.4)]';
+            case 'hold-full':
+                return 'border-cyan-400 bg-cyan-800/40 shadow-[0_0_40px_rgba(0,255,255,0.6)]';
+            case 'exhale':
+                return 'border-pink-500 bg-pink-900/40 shadow-[0_0_10px_rgba(255,0,255,0.2)]';
+            case 'hold-empty':
+                return 'border-pink-800 bg-pink-950/40 shadow-none';
+            default:
+                return 'border-gray-800';
+        }
+    };
+
     return (
-        <div className="bg-white/50 dark:bg-gray-800/50 rounded-2xl p-6 border border-gray-200 dark:border-gray-700 backdrop-blur-sm shadow-sm dark:shadow-none transition-colors relative">
-            <div className="flex items-center justify-between mb-6">
-                <div className="flex items-center gap-2 text-cyan-500 dark:text-cyan-400">
-                    <Wind size={20} />
-                    <h2 className="font-medium uppercase tracking-wider text-sm">Breathing</h2>
+        <div className="cyber-panel p-4 h-full relative overflow-visible flex flex-col items-center">
+            {/* Header */}
+            <div className="flex items-center justify-between w-full mb-6 border-b border-gray-800 pb-2">
+                <div className="flex items-center gap-2 text-cyan-500">
+                    <Cpu size={14} />
+                    <h2 className="font-mono text-[10px] font-bold uppercase tracking-widest">Bio-Sync</h2>
                 </div>
                 
                 <div className="relative">
                     <button 
                         onClick={() => !isActive && setShowMenu(!showMenu)}
                         disabled={isActive}
-                        className={`flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-lg transition-colors ${isActive ? 'opacity-50 cursor-not-allowed text-gray-400' : 'hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400'}`}
+                        className={`text-[10px] font-mono px-2 py-1 border border-cyan-900 text-cyan-500 hover:bg-cyan-900/30 flex items-center gap-1 transition-colors ${isActive ? 'opacity-50 cursor-not-allowed' : ''}`}
                     >
-                        {PATTERNS[patternKey].name.split(' ')[0]} <ChevronDown size={12} />
+                        {PATTERNS[patternKey].name} <ChevronDown size={10} />
                     </button>
                     
                     {showMenu && (
-                        <div className="absolute right-0 top-full mt-1 w-32 bg-white dark:bg-gray-800 rounded-lg shadow-xl border border-gray-200 dark:border-gray-700 z-10 overflow-hidden">
+                        <div className="absolute right-0 top-full mt-1 w-32 bg-black border border-cyan-500 z-50">
                             {Object.entries(PATTERNS).map(([key, p]) => (
                                 <button
                                     key={key}
                                     onClick={() => { setPatternKey(key); setShowMenu(false); }}
-                                    className={`w-full text-left px-3 py-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 ${patternKey === key ? 'text-cyan-500 font-medium' : 'text-gray-600 dark:text-gray-300'}`}
+                                    className="w-full text-left px-2 py-2 text-[10px] font-mono hover:bg-cyan-900/30 text-cyan-400"
                                 >
                                     {p.name}
                                 </button>
@@ -116,21 +133,32 @@ const BreathingCircle = () => {
                 </div>
             </div>
 
-            <div className="flex flex-col items-center justify-center py-4">
-                <button 
+            {/* Breathing Core */}
+            <div className="relative flex items-center justify-center flex-grow py-4">
+                {/* Decoration Rings */}
+                <div className="absolute w-40 h-40 border border-dashed border-gray-800 rounded-full animate-[spin_10s_linear_infinite] opacity-30"></div>
+                <div className="absolute w-32 h-32 border border-gray-800 rounded-full opacity-50"></div>
+
+                <div 
                     onClick={() => setIsActive(!isActive)}
                     className={`
-                        w-32 h-32 rounded-full border-4 flex items-center justify-center transition-all ease-in-out
-                        ${scale} ${color}
+                        w-24 h-24 rounded-full border-2 flex items-center justify-center cursor-pointer
+                        transition-all ease-in-out relative z-10
+                        ${getCircleStyles()}
+                        ${scale}
                     `}
                     style={{ transitionDuration: `${duration}ms` }}
                 >
-                    <span className="text-gray-900 dark:text-white font-medium text-sm tracking-widest">{text}</span>
-                </button>
-                
-                <p className="mt-6 text-gray-500 dark:text-gray-400 text-sm h-5 text-center">
-                    {isActive ? PATTERNS[patternKey].name : 'Tap circle to start'}
-                </p>
+                    <div className="text-center">
+                        <span className={`block text-xs font-mono font-bold tracking-widest ${isActive ? 'text-white glitch-text' : 'text-gray-600'}`}>
+                            {text}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div className="w-full mt-2 h-1 bg-gray-900 overflow-hidden">
+                <div className={`h-full bg-cyan-500 transition-all duration-300 ${isActive ? 'w-full animate-pulse' : 'w-0'}`}></div>
             </div>
         </div>
     );

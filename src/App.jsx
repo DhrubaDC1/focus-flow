@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect } from 'react';
-import { CloudRain, Wind, Waves, Zap, Sun, Moon, Volume2, VolumeX, Maximize, Minimize, Share2, HelpCircle, X, Keyboard, Eye, EyeOff } from 'lucide-react';
+import { CloudRain, Wind, Waves, Zap, Sun, Moon, Volume2, VolumeX, Maximize, Minimize, Share2, HelpCircle, X, Keyboard, Eye, EyeOff, Radio, Cpu, Terminal, LayoutGrid } from 'lucide-react';
 import SoundCard from './components/SoundCard';
 import Timer from './components/Timer';
 import BreathingCircle from './components/BreathingCircle';
@@ -17,10 +17,7 @@ import DataManagement from './components/DataManagement';
 import { soundEngine } from './utils/SoundEngine';
 
 function App() {
-  const [isDark, setIsDark] = useState(() => {
-    const saved = localStorage.getItem('focusFlowDarkMode');
-    return saved !== null ? JSON.parse(saved) : true;
-  });
+  const [isDark, setIsDark] = useState(true); // Always dark for Cyberpunk
   
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem('focusFlowTheme') || 'default';
@@ -55,13 +52,9 @@ function App() {
   };
 
   useEffect(() => {
-    localStorage.setItem('focusFlowDarkMode', JSON.stringify(isDark));
-    if (isDark) {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  }, [isDark]);
+    // Force Dark Mode
+    document.documentElement.classList.add('dark');
+  }, []);
 
   useEffect(() => {
     localStorage.setItem('focusFlowTheme', theme);
@@ -133,21 +126,21 @@ function App() {
   };
 
   const SOUND_DEFINITIONS = [
-    { id: 'rain', name: 'Soft Rain', type: 'rain', icon: CloudRain },
-    { id: 'heavy_rain', name: 'Heavy Rain', type: 'heavy_rain', icon: CloudRain },
-    { id: 'river', name: 'Deep River', type: 'river', icon: Waves },
-    { id: 'white', name: 'White Noise', type: 'white_noise', icon: Zap },
-    { id: 'wind', name: 'Windy', type: 'rain', icon: Wind },
-    { id: 'binaural_focus', name: 'Focus (Beta)', type: 'binaural_focus', icon: Zap },
-    { id: 'binaural_relax', name: 'Relax (Alpha)', type: 'binaural_relax', icon: Waves },
-    { id: 'binaural_sleep', name: 'Sleep (Theta)', type: 'binaural_sleep', icon: Moon },
+    { id: 'rain', name: 'Acid Rain', type: 'rain', icon: CloudRain },
+    { id: 'heavy_rain', name: 'Heavy Downpour', type: 'heavy_rain', icon: CloudRain },
+    { id: 'river', name: 'Cooling Stream', type: 'river', icon: Waves },
+    { id: 'white', name: 'Static Noise', type: 'white_noise', icon: Radio },
+    { id: 'wind', name: 'Cyber Wind', type: 'rain', icon: Wind },
+    { id: 'binaural_focus', name: 'Neural Focus', type: 'binaural_focus', icon: Zap },
+    { id: 'binaural_relax', name: 'Synapse Relax', type: 'binaural_relax', icon: Cpu },
+    { id: 'binaural_sleep', name: 'System Sleep', type: 'binaural_sleep', icon: Moon },
   ];
 
   const PRESETS = [
-    { name: 'Deep Focus', sounds: { rain: 0.6, white: 0.2 } },
-    { name: 'Nature Walk', sounds: { wind: 0.5, river: 0.7 } },
-    { name: 'Stormy Night', sounds: { rain: 0.8, wind: 0.4 } },
-    { name: 'Silence', sounds: {} }
+    { name: 'Deep Dive', sounds: { rain: 0.6, white: 0.2 } },
+    { name: 'Neon City', sounds: { wind: 0.5, river: 0.7 } },
+    { name: 'Server Room', sounds: { rain: 0.8, wind: 0.4 } },
+    { name: 'Void', sounds: {} }
   ];
 
   // Initialize state for all sounds
@@ -310,190 +303,167 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-white font-sans selection:bg-indigo-500 selection:text-white transition-colors duration-300">
-      <div className="container mx-auto px-4 py-12 max-w-6xl">
-        <header className="mb-12 text-center relative">
-          <div className="absolute right-0 top-0 flex gap-2">
-            {deferredPrompt && (
-              <button 
-                onClick={handleInstallClick}
-                className="px-3 py-2 rounded-full bg-primary-500 text-white hover:bg-primary-600 transition-colors text-sm font-medium animate-pulse"
-              >
-                Install App
-              </button>
-            )}
-            <button 
-              onClick={() => setIsHelpOpen(true)}
-              className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-              title="Keyboard Shortcuts (?)"
-            >
-              <HelpCircle size={20} />
-            </button>
-            <button 
-              onClick={handleShare}
-              className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-              title="Share Mix"
-            >
-              <Share2 size={20} />
-            </button>
-            <button 
-              onClick={toggleFullscreen}
-              className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-              title="Toggle Fullscreen (f)"
-            >
-              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-            </button>
-            <button 
-              onClick={() => setIsZenMode(!isZenMode)}
-              className={`p-2 rounded-full transition-colors ${isZenMode ? 'bg-primary-500 text-white' : 'bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700'}`}
-              title="Toggle Zen Mode"
-            >
-              {isZenMode ? <EyeOff size={20} /> : <Eye size={20} />}
-            </button>
-            <div className="flex items-center gap-2 bg-gray-200 dark:bg-gray-800 rounded-full px-3 py-1.5 group transition-all hover:pr-4">
-              <button 
-                onClick={toggleMute}
-                className={`p-1 rounded-full transition-colors ${isGlobalMuted ? 'text-red-500' : 'text-gray-600 dark:text-gray-400'}`}
-                title="Toggle Mute (Space)"
-              >
-                {isGlobalMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-              </button>
-              <input
-                type="range"
-                min="0"
-                max="1"
-                step="0.01"
-                value={masterVolume}
-                onChange={handleMasterVolumeChange}
-                className="w-0 group-hover:w-24 transition-all duration-300 h-1.5 bg-gray-300 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer accent-primary-500"
-                title="Master Volume"
-              />
-            </div>
-            <button 
-              onClick={() => setIsDark(!isDark)}
-              className="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-400 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors"
-              title="Toggle Dark Mode"
-            >
-              {isDark ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            <ThemeSelector currentTheme={theme} onThemeChange={setTheme} />
-            <SleepTimer onTimerEnd={handleStopAll} />
-          </div>
+    <div className="min-h-screen bg-black text-green-500 font-mono selection:bg-green-500 selection:text-black overflow-hidden relative flex flex-col">
+      <div className="scanlines"></div>
+      
+      {/* Background Grid */}
+      <div className="fixed inset-0 z-0 bg-grid-pattern bg-[length:40px_40px] opacity-20 pointer-events-none"></div>
 
-          <h1 className="text-4xl md:text-6xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary-500 to-cyan-500 dark:from-primary-400 dark:to-cyan-400 mb-4 transition-all duration-300">
-            Focus Flow
-          </h1>
-          <p className="text-gray-600 dark:text-gray-400 text-lg mb-6">
-            Mix your perfect soundscape for deep work and relaxation.
-          </p>
-          
-          <div className="max-w-md mx-auto">
-            <Visualizer />
-          </div>
-        </header>
-
-        {isZenMode ? (
-          <div className="flex flex-col items-center justify-center min-h-[60vh] animate-in fade-in duration-700">
-            <div className="scale-125 transform transition-transform duration-500">
-              <Timer />
+      {/* HUD Header */}
+      <header className="border-b border-green-500/30 flex justify-between items-center bg-black/80 backdrop-blur-sm relative z-30 flex-shrink-0">
+        <div className="flex items-center gap-4 px-6 py-4">
+            <div className="p-2 border border-green-500">
+              <Terminal size={24} />
             </div>
-            <p className="mt-12 text-gray-400 dark:text-gray-500 text-sm italic animate-pulse">
-              Zen Mode Active
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-            <div className="lg:col-span-2 space-y-8 order-last lg:order-first">
-              <div className="flex justify-between items-start">
-                <PresetSelector 
-                  presets={PRESETS} 
-                  customPresets={customPresets}
-                  onSelect={loadPreset} 
-                  onSave={handleSavePreset}
-                  onDelete={handleDeletePreset}
-                />
-                <button
-                  onClick={handleStopAll}
-                  className="px-4 py-2 text-sm font-medium text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300 transition-colors"
-                >
-                  Stop All
-                </button>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {SOUND_DEFINITIONS.map((sound) => (
-                  <SoundCard 
-                    key={sound.id} 
-                    {...sound} 
-                    isPlaying={soundState[sound.id].isPlaying}
-                    volume={soundState[sound.id].volume}
-                    onToggle={handleToggleSound}
-                    onVolumeChange={handleVolumeChange}
+            <div>
+              <h1 className="text-3xl font-display font-bold glitch-text tracking-widest text-white">
+                FOCUS<span className="text-green-500">FLOW</span>
+              </h1>
+              <p className="text-xs text-green-500/70 tracking-[0.3em] uppercase">Neural Sync Interface v2.1</p>
+            </div>
+        </div>
+
+        <div className="flex items-center gap-4 px-6">
+            <div className="cyber-panel px-4 py-1 flex items-center gap-3 rounded-none skew-x-[-10deg]">
+                <span className="text-xs font-bold uppercase text-green-500/80 skew-x-[10deg]">Sys.Vol</span>
+                <div className="flex items-center gap-2 skew-x-[10deg]">
+                  <button onClick={toggleMute} className="text-green-500 hover:text-white transition-colors">
+                    {isGlobalMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                  </button>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={masterVolume}
+                    onChange={handleMasterVolumeChange}
+                    className="w-20 h-1 bg-green-900 rounded-none appearance-none cursor-pointer accent-green-500"
                   />
-                ))}
-              </div>
+                </div>
             </div>
 
+              <div className="flex gap-2">
+              <button onClick={handleShare} className="cyber-button-secondary border-l-4" title="Share Data"><Share2 size={14}/></button>
+              <button onClick={toggleFullscreen} className="cyber-button-secondary border-l-4" title="Maximize View"><Maximize size={14}/></button>
+              <button onClick={() => setIsZenMode(!isZenMode)} className="cyber-button-secondary border-l-4" title="Focus Mode"><Eye size={14}/></button>
+              <button onClick={() => setIsHelpOpen(true)} className="cyber-button-secondary border-l-4" title="Help Protocol"><HelpCircle size={14}/></button>
+              </div>
+        </div>
+      </header>
 
-
-            <div className="lg:col-span-1 space-y-6 order-first lg:order-last">
-              <div className="lg:sticky lg:top-8 space-y-6">
+      {/* Main Content Area */}
+      <div className="flex-grow relative overflow-hidden flex flex-col z-20">
+          {isZenMode ? (
+          <div className="flex flex-col items-center justify-center h-full animate-pulse">
+              <div className="border-2 border-green-500 p-12 relative">
+                <div className="absolute top-0 left-0 w-4 h-4 border-t-2 border-l-2 border-green-500 -mt-1 -ml-1"></div>
+                <div className="absolute top-0 right-0 w-4 h-4 border-t-2 border-r-2 border-green-500 -mt-1 -mr-1"></div>
+                <div className="absolute bottom-0 left-0 w-4 h-4 border-b-2 border-l-2 border-green-500 -mb-1 -ml-1"></div>
+                <div className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-green-500 -mb-1 -mr-1"></div>
                 <Timer />
-                <StatsWidget />
-                <SessionTasks />
-                <DistractionLog />
-                <BreathingCircle />
-                <QuoteWidget />
               </div>
-            </div>
+              <p className="mt-8 text-green-500/50 text-sm tracking-[0.5em] uppercase blink">System Focus Locked</p>
           </div>
-        )}
+          ) : (
+            <div className="h-full grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto">
+              
+              {/* Left Column: Data Streams */}
+              <div className="lg:col-span-3 flex flex-col gap-6">
+                 <StatsWidget />
+                 <SessionTasks />
+                 <div className="cyber-panel p-4 flex-grow">
+                    <h3 className="text-xs font-bold text-green-500/70 mb-2 uppercase tracking-widest border-b border-green-900/50 pb-1">System Logs</h3>
+                    <DistractionLog />
+                 </div>
+              </div>
 
-        <footer className="mt-16 text-center text-gray-500 dark:text-gray-600 text-sm">
-          <p>© 2024 Focus Flow. Built with React & Web Audio API.</p>
-          <DataManagement />
-        </footer>
+              {/* Center Column: Command Center */}
+              <div className="lg:col-span-6 flex flex-col gap-6">
+                 <div className="cyber-panel p-6">
+                     <Timer />
+                 </div>
+                 
+                 <div className="cyber-panel p-4 flex justify-between items-center bg-black/50">
+                    <PresetSelector 
+                      presets={PRESETS} 
+                      customPresets={customPresets}
+                      onSelect={loadPreset} 
+                      onSave={handleSavePreset}
+                      onDelete={handleDeletePreset}
+                    />
+                    <button onClick={handleStopAll} className="text-xs text-red-500 hover:text-red-400 font-bold uppercase tracking-wider border border-red-500/50 px-3 py-1 hover:bg-red-500/10 transition-all">
+                      Terminate
+                    </button>
+                 </div>
+
+                 <div className="grid grid-cols-2 gap-4 flex-grow">
+                    {SOUND_DEFINITIONS.map((sound) => (
+                      <SoundCard 
+                        key={sound.id} 
+                        {...sound} 
+                        isPlaying={soundState[sound.id].isPlaying}
+                        volume={soundState[sound.id].volume}
+                        onToggle={handleToggleSound}
+                        onVolumeChange={handleVolumeChange}
+                      />
+                    ))}
+                 </div>
+              </div>
+
+              {/* Right Column: Bio-Sync & Misc */}
+              <div className="lg:col-span-3 flex flex-col gap-6">
+                 <BreathingCircle />
+                 <QuoteWidget />
+                 <div className="cyber-panel p-4 flex-grow flex flex-col justify-end">
+                    <div className="border border-green-900 bg-black/50 h-32 relative overflow-hidden">
+                       <Visualizer />
+                       <p className="absolute bottom-1 right-2 text-[8px] text-green-500/50 uppercase tracking-widest">Audio_Spec_Analysis</p>
+                    </div>
+                 </div>
+              </div>
+            
+            </div>
+          )}
       </div>
 
-      {/* Help Modal */}
-      {isHelpOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-md w-full shadow-2xl border border-gray-200 dark:border-gray-700">
-            <div className="flex justify-between items-center mb-6">
-              <div className="flex items-center gap-2 text-indigo-500 dark:text-indigo-400">
-                <Keyboard size={24} />
-                <h2 className="text-xl font-bold">Keyboard Shortcuts</h2>
-              </div>
-              <button 
-                onClick={() => setIsHelpOpen(false)}
-                className="text-gray-400 hover:text-gray-600 dark:hover:text-white"
-              >
-                <X size={24} />
-              </button>
-            </div>
-            
-            <div className="space-y-4">
-              <div className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <span className="text-gray-700 dark:text-gray-300">Toggle Mute</span>
-                <kbd className="px-2 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded text-xs font-mono text-gray-500 dark:text-gray-400">Space</kbd>
-              </div>
-              <div className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <span className="text-gray-700 dark:text-gray-300">Toggle Fullscreen</span>
-                <kbd className="px-2 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded text-xs font-mono text-gray-500 dark:text-gray-400">f</kbd>
-              </div>
-              <div className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <span className="text-gray-700 dark:text-gray-300">Show/Hide Help</span>
-                <kbd className="px-2 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded text-xs font-mono text-gray-500 dark:text-gray-400">?</kbd>
-              </div>
-              <div className="flex justify-between items-center p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg">
-                <span className="text-gray-700 dark:text-gray-300">Close Help</span>
-                <kbd className="px-2 py-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded text-xs font-mono text-gray-500 dark:text-gray-400">Esc</kbd>
-              </div>
-            </div>
-            
-            <p className="mt-6 text-center text-xs text-gray-400">
-              Note: Shortcuts are disabled when typing in input fields.
-            </p>
+       {/* Footer Status Bar */}
+       <footer className="py-2 border-t border-green-500/20 flex justify-between px-6 items-center bg-black/90 backdrop-blur text-[10px] text-green-500/40 uppercase tracking-widest z-30 flex-shrink-0">
+          <div className="flex gap-4">
+             <span>CPU_LOAD: 12%</span>
+             <span>MEM_USAGE: 342MB</span>
+          </div>
+          <p>System Online // Focus Flow v2.1 // Neural Link Established</p>
+          <div className="flex gap-2 items-center">
+             <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+             <span>CONNECTED</span>
+          </div>
+      </footer>
+
+
+       {/* Help Modal Overlay */}
+       {isHelpOpen && (
+        <div className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4">
+          <div className="cyber-panel p-8 max-w-lg w-full bg-black border-2 border-green-500 relative">
+             <button onClick={() => setIsHelpOpen(false)} className="absolute top-4 right-4 text-green-500 hover:text-white"><X /></button>
+             <h2 className="text-2xl font-display font-bold text-white mb-6 glitch-text">COMMAND LIST</h2>
+             <div className="space-y-4 font-mono text-green-400">
+                <div className="flex justify-between border-b border-green-900 pb-2">
+                  <span>MUTE_TOGGLE</span>
+                  <span className="text-white">[SPACE]</span>
+                </div>
+                <div className="flex justify-between border-b border-green-900 pb-2">
+                  <span>FULLSCREEN</span>
+                  <span className="text-white">[F]</span>
+                </div>
+                <div className="flex justify-between border-b border-green-900 pb-2">
+                  <span>HELP_MENU</span>
+                  <span className="text-white">[?]</span>
+                </div>
+                <div className="flex justify-between border-b border-green-900 pb-2">
+                  <span>EXIT_MENU</span>
+                  <span className="text-white">[ESC]</span>
+                </div>
+             </div>
           </div>
         </div>
       )}
